@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta http-equiv="refresh" content="30">
+
+<head>
+	<meta charset="UTF-8">
+    <title>Super Admin Panel</title>
+</head>
+    
+    <style>
+
+	table {
+	  width: 100%;  
+	  border-collapse: collapse;	  
+    }
+	
+    th, td {
+	  border: 2px solid blue;
+      padding: 6px;
+      width: 30px;
+      height: 30px;
+	  text-align: center;	  
+	  vertical-align: middle;
+	  font-size: 20px;	  
+	  background-color: cyan;
+    }
+	
+	/* CSS for responsive design */
+    @media screen and (max-width: 600px) {
+    /* Adjust the table layout for small screens */
+    th, td {
+		display: block;
+        }
+	th {
+        text-align: center;
+        }
+    }
+    
+    @keyframes blink {
+    	0%, 100% {
+		  background-color: cyan;
+		}
+		50% {
+		  background-color: red;
+		  color: white;
+		}
+    
+    </style>
+
+    <body>
+    
+        <form method="post">
+        {% csrf_token %}
+
+		<p id="usrId"> Login Name: <a href="{% url 'logout' %}" style="animation: blink 2s infinite; font-size: 25px;"> {{ request.user.username }} <p></a>
+		<button type="submit" name="delete_all_data" onclick = "onClickFill('delAllDatacd')">Delete All Data</button>
+		<button type="submit" name="download_all_data" onclick = "onClickFill('dwnAllData')">Download All Data</button>
+		<br><br>
+		
+		<input type="hidden" name="insCode" id="insCode"></input>
+		<input type="hidden" name="usrLgn" id="usrLgn"></input>
+
+		<label for="inputBox" style="display: inline-block; font-weight: bold; padding-right: 10px;">Show Top:</label>	
+    	<input type="number" name="showTop" id="showTop" placeholder="Enter here..."/>
+		<button type="submit" name="show_top_values" id = "show_top_values" onclick = "onClickFill('showTopValues')">Show Top</button>
+
+        {% if status %}
+                <p class="message-{{ status }}">{{ message }}</p>
+        {% endif %}
+
+
+    	</form>
+    
+        <label style="display: inline-block; font-weight: bold; font-size: 30px; padding-right: 10px;">Total:</label>
+        <label style="display: inline-block; font-weight: bold; font-size: 30px; color: blue; padding-right: 10px;">{{ sideTotal.allTotal|floatformat:1 }}</label>
+    	
+        <table id="adminTable">
+            <thead>
+        
+                <tr>
+                        <td><b>1</b></td>
+                        <td><b>2</b></td>
+                        <td><b>3</b></td>
+                        <td><b>4</b></td>
+                        <td><b>5</b></td>
+                        <td><b>6</b></td>
+                        <td><b>7</b></td>
+                        <td><b>8</b></td>
+                        <td><b>9</b></td>                  
+                        <td><b>0</b></td>
+                        <td><b>Total</b></td>
+                </tr>
+
+				<tr>
+                    {% for k,v in cCatItemsHsb.items %}
+						{% if forloop.counter == 1 %}                    
+                            <td><b>A >>> ({{ v|floatformat:1 }})</b></td>
+						{% else %}
+							<td><b>({{ v|floatformat:1 }})</b></td>
+						{% endif %}						
+                    {% endfor %} 
+					<td><b>({{ cCatTotalHsb|floatformat:1 }})</b></td>              
+                </tr>
+                
+
+				<tr>
+                    {% for k,v in catDictTotalHsb.items %}                    
+						{% if forloop.counter == 1 %}                 
+                            <td><b>P >>> ({{ v|floatformat:1 }})</b></td>
+						{% else %}
+							<td><b>({{ v|floatformat:1 }})</b></td>
+						{% endif %}						
+                    {% endfor %}                
+                </tr>				
+                
+            </thead>
+            <tbody>        
+                
+                
+                {% for row in table_data_spr %}
+                    <tr>
+                        {% for key, value in row %}
+                            <td>{{ key }}= {{ value|floatformat:1 }}</td>                        
+                        {% endfor %}
+                     
+                    {% if forloop.counter == 1 %}                
+                        <td rowspan="12"> {{ sideTotalHsb.oneTwenty|floatformat:1 }} </td>
+                    {% elif forloop.counter == 13 %}
+                        <td rowspan="9"> {{ sideTotalHsb.ninety|floatformat:1 }} </td>
+                    {% elif forloop.counter == 22 %}
+                        <td rowspan="1"> {{ sideTotalHsb.ten|floatformat:1 }} </td>
+                    {% endif %}
+                    
+                    </tr>
+                                 
+                {% endfor %}            
+                
+            </tbody>        
+            
+            
+        </table>
+    
+    </body>
+    
+</html>
+
+<script>
+
+	 function onClickFill (nameShow){
+
+		if (nameShow === 'delAllDatacd') {
+			if (confirm('Are you sure?')) {
+				//action confirmed
+				console.log('Ok is clicked.');
+				document.getElementById('insCode').value = nameShow;
+				document.getElementById('usrLgn').value = document.querySelector('#usrId a').textContent;
+
+				//action cancelled
+				console.log('Cancel is clicked.');
+			}
+		}
+
+		else if (nameShow === 'dwnAllData') {
+			document.getElementById('insCode').value = nameShow;
+			document.getElementById('usrLgn').value = document.querySelector('#usrId a').textContent;
+		}
+
+		else if (nameShow === 'showTopValues') {
+			console.log('inside the shot top');
+            console.log(document.getElementById('insCode').value);
+            console.log(document.querySelector('#usrId a').textContent);
+
+            document.getElementById('insCode').value = nameShow;
+            document.getElementById('usrLgn').value = document.querySelector('#usrId a').textContent;
+        } 
+
+    }
+
+</script>
